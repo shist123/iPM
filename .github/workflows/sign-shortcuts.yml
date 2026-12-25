@@ -1,0 +1,59 @@
+# Signs dist/unsigned/*.shortcut with Apple's tool so an iPhone will import them, and commits the results.
+name: Sign shortcuts
+
+on:
+  push:
+    branches: ['**']
+    paths: ['dist/unsigned/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sign-shortcuts-${{ github.ref }}
+
+jobs:
+  sign:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Sign and check
+        shell: bash
+        run: |
+          set -euo pipefail
+          sw_vers
+          mkdir -p dist/shortcuts
+          # The file name becomes the shortcut's name on the iPhone: "iVault Save" keeps its space.
+          for name in "iVault.shortcut" "iVault Save.shortcut"; do
+            signed="$RUNNER_TEMP/$name"
+            status=0
+            shortcuts sign --mode anyone --input "dist/unsigned/$name" --output "$signed" > "$RUNNER_TEMP/sign.log" 2>&1 || status=$?
+            cat "$RUNNER_TEMP/sign.log"
+            if [ "$status" -ne 0 ] || [ ! -s "$signed" ]; then
+              echo "::error::Signing '$name' failed (exit $status). The full output is above. 'signed into iCloud' means this runner cannot sign: sign on a Mac that is."
+              exit 1
+            fi
+            if [ "$(head -c 4 "$signed")" != "AEA1" ]; then
+              echo "::error::'$name' is not a signed container. First bytes:"
+              head -c 64 "$signed" | xxd
+              exit 1
+            fi
+            cp "$signed" "dist/shortcuts/$name"
+            echo "$name: $(wc -c < "$signed") bytes, SHA-256 $(shasum -a 256 "$signed" | cut -d' ' -f1)"
+          done
+
+      # A push made with the workflow's own token starts no workflow, and dist/shortcuts is not a trigger path.
+      - name: Commit signed shortcuts
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist/shortcuts
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit -m "Sign shortcuts"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"

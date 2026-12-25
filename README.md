@@ -8,19 +8,22 @@ A password vault for iPhone that runs from Apple Shortcuts. It keeps logins, ban
 
 ## Install on iPhone
 
-**1. Get the app file.** On the iPhone, open [ivault-app.txt](dist/ivault-app.txt), tap the download button, then move the file to **Files > iCloud Drive > Shortcuts**. Keep the name `ivault-app.txt`.
+On the iPhone, open this page in Safari.
 
-**2. Copy the app's fingerprint** (SHA-256). The shortcut uses it to refuse a changed app file.
+1. Tap [iVault](dist/shortcuts/iVault.shortcut?raw=true), open the download, tap **Add Shortcut**.
+2. Do the same with [iVault Save](dist/shortcuts/iVault%20Save.shortcut?raw=true). Keep its name exactly `iVault Save`.
+3. Run **iVault** and allow what it asks. Make a test vault, tap **Save**, and allow what **iVault Save** asks.
+4. Run the [iPhone test](docs/IPHONE-TEST.md) with sample data.
+
+These files are signed by a GitHub Mac from the sources here. **If a link says Not Found, signing has not succeeded** (Apple's signing tool asks for an iCloud sign-in, which GitHub's Macs may not have). Then build the shortcuts by hand.
+
+### By hand
+
+Put [ivault-app.txt](dist/ivault-app.txt) in **Files > iCloud Drive > Shortcuts**, then follow [the exact steps](docs/SHORTCUTS.md#build-by-hand-fallback): 9 actions each. The app file's fingerprint (SHA-256), which `iVault` checks:
 
 ```text
 dd42a5f3d7baaed51d063fb74ac6c36e6297ced1599f29b0ed4f2027a8872c57
 ```
-
-**3. Build the two shortcuts,** `iVault` and `iVault Save`, with 9 actions each: [exact steps](docs/SHORTCUTS.md).
-
-**4. Run the [iPhone test](docs/IPHONE-TEST.md)** with sample data.
-
-iPhones only accept shortcut files signed by Apple's tools, so this repository cannot hold a ready-made one.
 
 ## Good to know
 
@@ -39,7 +42,8 @@ Needs Node 24, and Chrome for the browser tests.
 
 ```sh
 node scripts/build.mjs
+node scripts/shortcuts.mjs
 node --test tests/
 ```
 
-A rebuild that changes the app changes the fingerprint too.
+A rebuild that changes the app changes the fingerprint and the unsigned shortcuts too. Pushing `dist/unsigned` runs the signing workflow.

@@ -5,7 +5,7 @@ later `copper meadow silent lantern`. Do the steps in order.
 
 **Stop rule:** at the first **Fail**, stop. No real data goes in until every step below is Pass on this iPhone.
 
-Before you start: build both shortcuts as in `SHORTCUTS.md`, and copy `ivault-app.txt` into iCloud Drive > Shortcuts.
+Before you start: install both shortcuts as in `SHORTCUTS.md` (ready-made, or by hand with `ivault-app.txt` in iCloud Drive > Shortcuts).
 There must be no `ivault-vault.txt` and no `ivault-copy` file there yet.
 
 | # | Do | Pass when | Pass / Fail |
@@ -23,7 +23,7 @@ There must be no `ivault-vault.txt` and no `ivault-copy` file there yet.
 | 11 | Settings > **Copy encrypted backup**, paste into Notes. Then **Paste a backup**, paste it, enter the password, choose Merge. | "Nothing new to import". The pasted text is unreadable letters starting `IVAULT1.` or `{"format":"ivault"`. | |
 | 12 | Copy any ordinary sentence, then run "iVault Save" yourself from Shortcuts. | Alert "Not saved". The dates and number of files in Files are unchanged. | |
 | 13 | Reload the Safari tab. | "Run the iVault shortcut again". | |
-| 14 | On the PC, copy `dist/ivault-app.txt`, add one letter at the end of the copy, and put the copy in iCloud Drive > Shortcuts under the name `ivault-app.txt` (replacing the good one). Wait for it to sync, run "iVault". | Alert "iVault app file changed", and no page opens. Then copy the good `dist/ivault-app.txt` back; "iVault" opens again. | |
+| 14 | **Built by hand only** (ready-made: mark Pass, there is no app file). On the PC, copy `dist/ivault-app.txt`, add one letter at the end of the copy, and put the copy in iCloud Drive > Shortcuts under the name `ivault-app.txt` (replacing the good one). Wait for it to sync, run "iVault". | Alert "iVault app file changed", and no page opens. Then copy the good `dist/ivault-app.txt` back; "iVault" opens again. | |
 | 15 | In Files, rename `ivault-vault.txt` to `ivault-aside.txt`. Run "iVault". Choose **Restore from a backup**, pick the newest `ivault-copy` file, enter the password, **Save**, **Yes**. | The first screen told you to stop and check the file. After restoring, all notes are back and `ivault-vault.txt` exists again. | |
 | 16 | Close the tab, run "iVault", unlock. Settings > **Change master password** to the second test password, **OK**, **Save**, **Yes**. Close the tab, run "iVault". | The notice mentions older copies. The old password is refused; the new one opens the vault. | |
 | 17 | Leave the tab, do something else for one minute, return, add `Test four`, tap **Save**. | It first asks whether you changed your vault in another tab. **No, save** then saves. | |

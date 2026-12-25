@@ -2,13 +2,28 @@
 Tried on the owner's iPhone: Open URLs runs a `data:` page in Safari, and Get Clipboard then Save File wrote 100,000 characters.
 Everything else here, including most action and setting names, is **unconfirmed**: pick the nearest the app offers.
 
-## Before you start
+Files in **iCloud Drive > Shortcuts**: `ivault-vault.txt` (your encrypted vault), `ivault-copy-DATE-TIME.txt` (one per save).
+
+## Ready-made install
+On the iPhone, in Safari:
+1. Tap [iVault](../dist/shortcuts/iVault.shortcut?raw=true), open the download, tap **Add Shortcut**.
+2. Do the same with [iVault Save](../dist/shortcuts/iVault%20Save.shortcut?raw=true). It must be named exactly `iVault Save`.
+3. Run "iVault" and allow what it asks. Make a test vault, tap **Save**, and allow what "iVault Save" asks.
+
+If a link says Not Found, the files are not signed yet: build by hand (below). Install only from your own repository.
+
+## What the ready-made "iVault" holds
+The whole app is inside it, so there is no app file or hash. Its "iVault Save" is the nine actions further down.
+1. **Text**: the whole of `ivault-app.txt`. Name the result **AppFile**.
+2. **Get File**: Folder Shortcuts, Path `ivault-vault.txt`, Show Document Picker **off**, Error If Not Found **off**. Name the result **VaultFile**.
+3. **Text**: insert **AppFile**, type `#`, insert **VaultFile**. No spaces or new lines. Name the result **Address**.
+4. **Open URLs**: **Address**.
+
+## Build by hand (fallback)
 - Copy `dist/ivault-app.txt` from the PC into **iCloud Drive > Shortcuts**. Do not open and re-save it.
 - Get the 64 characters in `dist/app-hash.txt` onto the iPhone (they change with every rebuild).
 - Type file names exactly, with **no folder, no slash, no backslash**.
 - Where a bold name such as **AppFile** appears, rename that action's result to it, and pick it by that name later.
-
-Files: `ivault-app.txt` (the app), `ivault-vault.txt` (your encrypted vault), `ivault-copy-DATE-TIME.txt` (one per save).
 
 ## Shortcut "iVault"
 1. **Get File**: Folder Shortcuts, Path `ivault-app.txt`, Show Document Picker **off**, Error If Not Found **on**. Name the result **AppFile**.
@@ -55,10 +70,7 @@ Run "iVault". After a change tap **Save** in the page, read the alert, go back t
 - A malicious shortcut you download can read, replace or delete these files, or show a page that imitates iVault. Remove ones you do not trust, and export a backup to somewhere else now and then.
 - An altered or older vault file may show only as **wrong password**, or open normally. Check "Vault last saved", and try a dated copy.
 - A stolen copy of your vault is only as safe as your master password. Safari history may keep the whole address (app and encrypted vault).
-- The hash check protects the app file only while the shortcut itself is untouched.
-
-## Safer, if your iPhone accepts it
-Replace actions 1 to 3 and 7 to 9 of "iVault" with one **Text** action holding the whole of `ivault-app.txt`, named **AppFile**. No app file can then be swapped. It is about 330,000 characters and may not paste (**unconfirmed**).
+- A changed or replaced shortcut can do anything. Built by hand, the hash check protects the app file only while the shortcut is untouched.
 
 ## Fallback, only if the vault never arrives (the `#` part is lost)
 Set `HANDOFF = 'append'` in `scripts/build.mjs`, rebuild, copy the file and hash again. A changed vault file can then add page content.

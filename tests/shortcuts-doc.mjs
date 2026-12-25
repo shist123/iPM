@@ -31,7 +31,9 @@ function parse(line) {
       const m = must(/^: \*\*(\w+)\*\* \*(is|begins with)\* `([^`]+)`/, body);
       return { action, input: m[1], test: m[2], value: m[3] };
     }
-    case 'Text': return { action, out, parts: parts(body.split(' No spaces')[0]) };
+    case 'Text':
+      if (/^: the whole of `ivault-app\.txt`\.$/.test(body)) return { action, out, app: true };
+      return { action, out, parts: parts(body.split(' No spaces')[0]) };
     case 'Open URLs': return { action, input: must(/^: \*\*(\w+)\*\*\.$/, body)[1] };
     case 'Show Alert': return { action, text: must(/^: `([^`]+)`\. /, body)[1], cancel: flag(body, 'Show Cancel Button') };
     case 'Get Clipboard': return { action, out };
@@ -59,6 +61,9 @@ function numbered(heading) {
   lines.forEach((l, i) => { if (parseInt(l, 10) !== i + 1) throw new Error('Numbering broken at: ' + l); });
   return lines.map((l) => parse(l.replace(/^\d+\. /, '')));
 }
+
+/** The iVault the signed, ready-made file holds: the app inside, no hash. */
+export const readyOpen = () => numbered('What the ready-made "iVault" holds');
 
 /** @returns {{open: object[], save: object[]}} the two shortcuts; mode 'append' applies the fallback section. */
 export function shortcuts(mode = 'fragment') {

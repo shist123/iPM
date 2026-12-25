@@ -5,4 +5,5 @@ describe('core', async () => { await import('./core.test.mjs'); });
 describe('crypto', async () => { await import('./crypto.test.mjs'); });
 describe('build', async () => { await import('./build.test.mjs'); });
 describe('shortcuts document', async () => { await import('./shortcuts.test.mjs'); });
+describe('shortcut files', async () => { await import('./shortcut-files.test.mjs'); });
 describe('review rounds', async () => { await import('./round2.test.mjs'); });
