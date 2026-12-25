@@ -1,0 +1,7 @@
+# Same bytes on every computer, so a rebuild gives the same fingerprint
+* text=auto eol=lf
+
+# The app file is checked by its SHA-256: git must never change its bytes
+dist/** -text
+src/vendor/** -text
+probe/*.txt -text

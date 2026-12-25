@@ -1,0 +1,11 @@
+# @noble/hashes 2.0.1 and @noble/ciphers 2.1.1, copied unmodified. SHA-256:
+4f221aee6e072336700c408c68ab3b96a3fc09f6aebe6f48f1bd99e5ef13faec *hashes/LICENSE
+a112f0fe1b15db00f2638618c436a17be1c5e13baf19d02fcc29016ae1db2233 *hashes/_md.js
+e48c0cfc10810439a4807b46db136ce603a3fa09b62584f513ef2f3ca496af54 *hashes/_u64.js
+b834a4e7ffecb7847fd87ebd792f7fdd13003d448acee5e8d97a6b77b8620797 *hashes/hmac.js
+3ddc587c588283cbceed4dd9929cefcce06a0c231b54d4c6f0f99c478c686c00 *hashes/sha2.js
+11319ec0a8132a0c2ced8c98af33ae9274c001d6baf4f4709c4a6115e031a3c5 *hashes/utils.js
+f36671a5487c9c5050efacb58011c37c24c55a889803cb036cf9d9a6347c1e2d *ciphers/LICENSE
+fb896835f0a11781334b9d36a9060ca18b81e1e089c9a43b7bebfd0a96a9561f *ciphers/_polyval.js
+f8a610ef4e6d505984238a4811d7c28d7ad7ee670fff4f286a4a7f38ef5fb065 *ciphers/aes.js
+e6b93ca8d3f07568c3f1eceb1c6cb6b0ba7bbce0641958116c7b0d115ff0fa34 *ciphers/utils.js

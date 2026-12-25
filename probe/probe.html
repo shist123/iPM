@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ejf1fh/w1NAsy+oYp87MEsbt1OX8O1jpRSi+eonl5Wk='; style-src 'sha256-3s941bg/LbDoxq5njOpJDZffwk6TjELby9tOBtt8Hsg='; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>iVault test page</title>
+<style>
+:root{color-scheme:light dark}
+body{font:17px/1.35 -apple-system,system-ui,sans-serif;margin:0 auto;max-width:28rem;padding:12px}
+h1{font-size:1.3rem;margin:0 0 8px}
+p{margin:6px 0;overflow-wrap:anywhere}
+b{font-size:1.1em}
+button,a{box-sizing:border-box;display:block;width:100%;margin:14px 0 6px;padding:14px;font:600 1.2rem -apple-system,system-ui,sans-serif;text-align:center;text-decoration:none;border:0;border-radius:12px;background:#0a60d8;color:#fff}
+a{background:transparent;color:inherit;border:2px solid}
+button:disabled{opacity:.5}
+</style>
+</head>
+<body>
+<h1>iVault test page</h1>
+<p>Page runs: <b id="runs">NO</b></p>
+<p>Built-in encryption: <b id="subtle">?</b></p>
+<p>Random numbers: <b id="random">?</b></p>
+<p>Page size: <b id="size">?</b></p>
+<button id="speed" type="button">Test speed</button>
+<p id="speedOut" role="status">Not tested yet.</p>
+<button id="save" type="button">Test save</button>
+<p id="saveOut" role="status">Not tested yet.</p>
+<a href="shortcuts://run-shortcut?name=iVault%20Save&amp;input=clipboard">Open Shortcut</a>
+<p>Use this only if Test save says copied: YES but Shortcuts did not open.</p>
+<!--PAD--><!--/PAD-->
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const K = new Int32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+const W = new Int32Array(64);
+
+/* One SHA-256 compression: state S plus 16-word block B, written to out. */
+function compress(S, B, out) {
+  for (let i = 0; i < 16; i++) W[i] = B[i];
+  for (let i = 16; i < 64; i++) {
+    const x = W[i - 15], y = W[i - 2];
+    W[i] = (W[i - 16] + W[i - 7] + ((x >>> 7 | x << 25) ^ (x >>> 18 | x << 14) ^ (x >>> 3)) +
+      ((y >>> 17 | y << 15) ^ (y >>> 19 | y << 13) ^ (y >>> 10))) | 0;
+  }
+  let a = S[0], b = S[1], c = S[2], d = S[3], e = S[4], f = S[5], g = S[6], h = S[7];
+  for (let i = 0; i < 64; i++) {
+    const t1 = (h + ((e >>> 6 | e << 26) ^ (e >>> 11 | e << 21) ^ (e >>> 25 | e << 7)) + ((e & f) ^ (~e & g)) + K[i] + W[i]) | 0;
+    const t2 = (((a >>> 2 | a << 30) ^ (a >>> 13 | a << 19) ^ (a >>> 22 | a << 10)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+    h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+  }
+  out[0] = S[0] + a; out[1] = S[1] + b; out[2] = S[2] + c; out[3] = S[3] + d;
+  out[4] = S[4] + e; out[5] = S[5] + f; out[6] = S[6] + g; out[7] = S[7] + h;
+}
+
+/* PBKDF2-HMAC-SHA256, first 32 bytes, as hex. Short ASCII inputs only (test code). */
+function pbkdf2(password, salt, rounds) {
+  const start = new Int32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+  const words = (bytes) => {
+    const v = new DataView(bytes.buffer), w = new Int32Array(16);
+    for (let i = 0; i < 16; i++) w[i] = v.getInt32(i * 4);
+    return w;
+  };
+  const enc = new TextEncoder();
+  const key = new Uint8Array(64); key.set(enc.encode(password));
+  const k = words(key);
+  const inner = new Int32Array(8), outer = new Int32Array(8);
+  compress(start, k.map((x) => x ^ 0x36363636), inner);
+  compress(start, k.map((x) => x ^ 0x5c5c5c5c), outer);
+  const s = enc.encode(salt), first = new Uint8Array(64);
+  first.set(s); first[s.length + 3] = 1; first[s.length + 4] = 0x80;
+  new DataView(first.buffer).setUint32(60, (64 + s.length + 4) * 8);
+  const u = new Int32Array(8), block = new Int32Array(16);
+  block[8] = 0x80000000; block[15] = 768;
+  const finish = () => { block.set(u); compress(outer, block, u); };
+  compress(inner, words(first), u); finish();
+  const t = u.slice();
+  for (let n = 1; n < rounds; n++) {
+    block.set(u); compress(inner, block, u); finish();
+    for (let i = 0; i < 8; i++) t[i] ^= u[i];
+  }
+  return Array.from(t, (x) => (x >>> 0).toString(16).padStart(8, '0')).join('');
+}
+
+/* Published answers from RFC 7914, section 11. */
+const vectorsPass = () =>
+  pbkdf2('passwd', 'salt', 1) === '55ac046e56e3089fec1691c22544b605f94185216dde0465e68b9d57c20dacbc' &&
+  pbkdf2('Password', 'NaCl', 80000) === '4ddcd8f60b98be21830cee5ef22701f9641a4418d04c0414aeff08876b34ab56';
+
+$('runs').textContent = 'YES';
+$('subtle').textContent = window.crypto && crypto.subtle ? 'YES' : 'NO';
+let random = 'NO';
+try {
+  const r = crypto.getRandomValues(new Uint8Array(16));
+  if (r.some((x) => x !== 0)) random = 'YES';
+} catch (e) { /* stays NO */ }
+$('random').textContent = random;
+$('size').textContent = Math.round(document.documentElement.outerHTML.length / 1000) + ' KB';
+
+$('speed').addEventListener('click', () => {
+  $('speed').disabled = true;
+  $('speedOut').textContent = 'Working. Please wait, this can take a minute.';
+  requestAnimationFrame(() => setTimeout(() => {
+    try {
+      if (!vectorsPass()) throw new Error('self-check failed');
+      const t0 = performance.now();
+      const out = pbkdf2('dummy-password-not-real', 'ivault-probe-salt', 600000);
+      const seconds = ((performance.now() - t0) / 1000).toFixed(2);
+      $('speedOut').textContent = 'Self-check: PASS. Time: ' + seconds + ' seconds. Code ' + out.slice(0, 8) + '.';
+    } catch (e) {
+      $('speedOut').textContent = 'FAILED: ' + e.message;
+    }
+    $('speed').disabled = false;
+  }, 50));
+});
+
+$('save').addEventListener('click', () => {
+  const box = document.createElement('textarea');
+  box.value = 'IVAULT-DUMMY-' + 'QUJD'.repeat(25000).slice(0, 100000 - 13);
+  box.setAttribute('readonly', '');
+  document.body.appendChild(box);
+  box.focus();
+  box.select();
+  box.setSelectionRange(0, box.value.length);
+  let copied = false;
+  try { copied = document.execCommand('copy'); } catch (e) { /* stays false */ }
+  box.remove();
+  $('saveOut').textContent = copied ? 'Copied: YES (100000 characters). Opening Shortcuts.' : 'Copied: NO.';
+  if (copied) location.href = 'shortcuts://run-shortcut?name=iVault%20Save&input=clipboard';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+:root {
+  color-scheme: light;
+  --fs: 1rem; /* one unit of text size */
+  --bg: #F1F2F1; --surface: #FFFFFF; --surface-2: #E7E9E8; --pressed: #DCDFDE;
+  --text: #17191A; --text-2: #484E51; --text-3: #5B6265;
+  --accent: #735410; --danger: #B3261E; --success: #1C6B43; --warning: #8A4B00; --digit: #1A5A9C; --symbol: #A23B12;
+  --accent-fill: #735410; --on-accent: #FFFFFF; --accent-press: #5C430C; --on-danger: #FFFFFF;
+  --danger-tint: #FBEAE8; --warning-tint: #FBEFDD;
+  --plate: #E6D3A3; --plate-text: #2E2204; --plate-line: #8C6D24;
+  --hairline: #D8DBDA; --control-line: #7C8386; --knob: #FFFFFF;
+  --scrim: rgba(0,0,0,.40); --desk: #E3E5E4;
+  --ease: cubic-bezier(.32,.72,0,1);
+  --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0F1011; --surface: #1A1C1D; --surface-2: #252829; --pressed: #303435;
+    --text: #F0F1F0; --text-2: #BFC4C5; --text-3: #9BA2A4;
+    --accent: #D8B465; --danger: #FF8F85; --success: #74CF9B; --warning: #F0B45C; --digit: #8CBCF5; --symbol: #F5A077;
+    --accent-fill: #D8B465; --on-accent: #1F1700; --accent-press: #C29F52; --on-danger: #2B0502;
+    --danger-tint: #35191A; --warning-tint: #322512;
+    --plate: #4A3D1C; --plate-text: #F6E7BC; --plate-line: #B8964A;
+    --hairline: #2E3233; --control-line: #72797C; --knob: #17191A;
+    --scrim: rgba(0,0,0,.60); --desk: #08090A;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0F1011; --surface: #1A1C1D; --surface-2: #252829; --pressed: #303435;
+  --text: #F0F1F0; --text-2: #BFC4C5; --text-3: #9BA2A4;
+  --accent: #D8B465; --danger: #FF8F85; --success: #74CF9B; --warning: #F0B45C; --digit: #8CBCF5; --symbol: #F5A077;
+  --accent-fill: #D8B465; --on-accent: #1F1700; --accent-press: #C29F52; --on-danger: #2B0502;
+  --danger-tint: #35191A; --warning-tint: #322512;
+  --plate: #4A3D1C; --plate-text: #F6E7BC; --plate-line: #B8964A;
+  --hairline: #2E3233; --control-line: #72797C; --knob: #17191A;
+  --scrim: rgba(0,0,0,.60); --desk: #08090A;
+}

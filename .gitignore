@@ -1,0 +1,10 @@
+# Never commit a real vault, its copies or a backup
+ivault-vault*
+ivault-copy*
+ivault-previous*
+ivault-aside*
+*.ivault
+
+.claude-flow/
+/iPM/
+tests/shots/
