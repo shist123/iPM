@@ -4,7 +4,7 @@ name: Sign shortcuts
 on:
   push:
     branches: ['**']
-    paths: ['dist/unsigned/**']
+    paths: ['dist/unsigned/**', '.github/workflows/sign-shortcuts.yml']
   workflow_dispatch:
 
 permissions:
@@ -33,6 +33,7 @@ jobs:
             shortcuts sign --mode anyone --input "dist/unsigned/$name" --output "$signed" > "$RUNNER_TEMP/sign.log" 2>&1 || status=$?
             cat "$RUNNER_TEMP/sign.log"
             if [ "$status" -ne 0 ] || [ ! -s "$signed" ]; then
+              echo "::error::Apple's tool said: $(tr '\n' ' ' < "$RUNNER_TEMP/sign.log" | cut -c1-900)"
               echo "::error::Signing '$name' failed (exit $status). The full output is above. 'signed into iCloud' means this runner cannot sign: sign on a Mac that is."
               exit 1
             fi
